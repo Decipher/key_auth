@@ -16,6 +16,20 @@ use Drupal\Component\Utility\Crypt;
 class KeyAuth implements KeyAuthInterface {
 
   /**
+   * Key detection method: Header
+   *
+   * @var string
+   */
+  const DETECTION_METHOD_HEADER = 'header';
+
+  /**
+   * Key detection method: Query
+   *
+   * @var string
+   */
+  const DETECTION_METHOD_QUERY =  'query';
+
+  /**
    * The module configuration.
    *
    * @var \Drupal\Core\Config\ImmutableConfig
@@ -53,14 +67,14 @@ class KeyAuth implements KeyAuthInterface {
     $param_name = $this->config->get('param_name');
 
     // Check if header detection is enabled.
-    if (in_array(KEY_AUTH_DETECTION_HEADER, $methods)) {
+    if (in_array(self::DETECTION_METHOD_HEADER, $methods)) {
       if ($key = $request->headers->get($param_name)) {
         return $key;
       }
     }
 
     // Check if query detection is enabled.
-    if (in_array(KEY_AUTH_DETECTION_QUERY, $methods)) {
+    if (in_array(self::DETECTION_METHOD_QUERY, $methods)) {
       if ($key = $request->query->get($param_name)) {
         return $key;
       }
@@ -114,13 +128,12 @@ class KeyAuth implements KeyAuthInterface {
       // Generate a key.
       $key = substr(bin2hex(Crypt::randomBytes($length)), 0, $length);
 
-      // Query to see if this query is in use.
+      // Query to see if this key is in use.
       $in_use = $storage
         ->getQuery()
         ->condition('api_key', $key)
         ->execute();
-    }
-    while ($in_use);
+    } while ($in_use);
 
     return $key;
   }

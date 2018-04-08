@@ -2,6 +2,7 @@
 
 namespace Drupal\key_auth\Form;
 
+use Drupal\key_auth\KeyAuth;
 use Drupal\Core\Form\ConfigFormBase;
 use Drupal\Core\Form\FormStateInterface;
 
@@ -59,8 +60,8 @@ class KeyAuthSettingsForm extends ConfigFormBase {
       '#default_value' => $config->get('detection_methods'),
       '#required' => TRUE,
       '#options' => [
-        KEY_AUTH_DETECTION_HEADER => $this->t('Header'),
-        KEY_AUTH_DETECTION_QUERY => $this->t('Query'),
+        KeyAuth::DETECTION_METHOD_HEADER => $this->t('Header'),
+        KeyAuth::DETECTION_METHOD_QUERY => $this->t('Query'),
       ],
       '#description' => $this->t('Select one or more methods of detecting the API key.'),
     ];

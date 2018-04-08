@@ -39,6 +39,8 @@ class DisallowKeyAuthRequests implements RequestPolicyInterface {
     if ($this->keyAuth->getKey($request)) {
       return self::DENY;
     }
+
+    return NULL;
   }
 
 }

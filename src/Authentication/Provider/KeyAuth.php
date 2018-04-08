@@ -32,7 +32,7 @@ class KeyAuth implements AuthenticationProviderInterface {
    * {@inheritdoc}
    */
   public function applies(Request $request) {
-    return $this->keyAuth->getKey($request);
+    return (bool) $this->keyAuth->getKey($request);
   }
 
   /**
@@ -45,11 +45,12 @@ class KeyAuth implements AuthenticationProviderInterface {
       if ($user = $this->keyAuth->getUserByKey($key)) {
         // Check access.
         if ($this->keyAuth->access($user)) {
+          // Return the user.
           return $user;
         }
       }
     }
-    return [];
+    return NULL;
   }
 
 }

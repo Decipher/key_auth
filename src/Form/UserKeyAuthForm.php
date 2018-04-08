@@ -5,6 +5,7 @@ namespace Drupal\key_auth\Form;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Drupal\key_auth\KeyAuth;
 use Drupal\key_auth\KeyAuthInterface;
 use Drupal\user\UserInterface;
 use Drupal\user\Entity\User;
@@ -94,7 +95,7 @@ class UserKeyAuthForm extends FormBase {
     ];
 
     // Check if header detection is enabled.
-    if (in_array(KEY_AUTH_DETECTION_HEADER, $this->config->get('detection_methods'))) {
+    if (in_array(KeyAuth::DETECTION_METHOD_HEADER, $this->config->get('detection_methods'))) {
       $form['auth']['header'] = [
         'label' => [
           '#type' => 'html_tag',
@@ -114,7 +115,7 @@ class UserKeyAuthForm extends FormBase {
     }
 
     // Check if query detection is enabled.
-    if (in_array(KEY_AUTH_DETECTION_QUERY, $this->config->get('detection_methods'))) {
+    if (in_array(KeyAuth::DETECTION_METHOD_QUERY, $this->config->get('detection_methods'))) {
       $form['auth']['query'] = [
         'label' => [
           '#type' => 'html_tag',

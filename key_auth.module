@@ -5,20 +5,6 @@ use Drupal\Core\Entity\EntityTypeInterface;
 use Drupal\Core\Entity\EntityInterface;
 
 /**
- * Key detection method: Query
- *
- * @var string
- */
-define('KEY_AUTH_DETECTION_QUERY', 'query');
-
-/**
- * Key detection method: Header
- *
- * @var string
- */
-define('KEY_AUTH_DETECTION_HEADER', 'header');
-
-/**
  * Implements hook_entity_base_field_info().
  */
 function key_auth_entity_base_field_info(EntityTypeInterface $entity_type) {
@@ -28,6 +14,7 @@ function key_auth_entity_base_field_info(EntityTypeInterface $entity_type) {
     $fields['api_key'] = BaseFieldDefinition::create('string')
       ->setLabel(t('API key'))
       ->setDescription(t('The API key used for authentication.'))
+      ->addConstraint('UniqueField')
       ->setSettings([
         'max_length' => 255,
         'text_processing' => 0,
