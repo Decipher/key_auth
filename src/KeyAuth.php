@@ -16,18 +16,18 @@ use Drupal\Component\Utility\Crypt;
 class KeyAuth implements KeyAuthInterface {
 
   /**
-   * Key detection method: Header
+   * Key detection method: Header.
    *
    * @var string
    */
   const DETECTION_METHOD_HEADER = 'header';
 
   /**
-   * Key detection method: Query
+   * Key detection method: Query.
    *
    * @var string
    */
-  const DETECTION_METHOD_QUERY =  'query';
+  const DETECTION_METHOD_QUERY = 'query';
 
   /**
    * The module configuration.

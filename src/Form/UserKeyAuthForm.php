@@ -181,7 +181,9 @@ class UserKeyAuthForm extends FormBase {
    *
    * @param \Drupal\user\UserInterface $user
    *   The user entity being edited.
+   *
    * @return \Drupal\Core\Access\AccessResultInterface
+   *   The access result.
    */
   public function checkAccess(UserInterface $user) {
     // Load the current user.

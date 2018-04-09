@@ -15,7 +15,8 @@ interface KeyAuthInterface {
    *
    * @param \Symfony\Component\HttpFoundation\Request $request
    *   The current request.
-   * @return string|FALSE
+   *
+   * @return string|false
    *   The API key provided in the request, or FALSE if there was not one.
    */
   public function getKey(Request $request);
@@ -25,7 +26,8 @@ interface KeyAuthInterface {
    *
    * @param string $key
    *   The API key to match to a user.
-   * @return \Drupal\user\Entity\User|NULL
+   *
+   * @return \Drupal\user\Entity\User|null
    *   The matching user entity, or NULL if there was no match.
    */
   public function getUserByKey($key);
@@ -33,8 +35,9 @@ interface KeyAuthInterface {
   /**
    * Determine if a user has access to use key authentication.
    *
-   * @param \Drupal\user\UserInterface $users
+   * @param \Drupal\user\UserInterface $user
    *   The user being authenticated.
+   *
    * @return bool
    *   TRUE if the user has access, otherwise FALSE.
    */

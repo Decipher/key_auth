@@ -4,8 +4,8 @@ namespace Drupal\Tests\key_auth\Functional;
 
 use Drupal\Tests\BrowserTestBase;
 use Drupal\key_auth\KeyAuth;
-use Drupal\key_auth\KeyAuthInterface;
 use Drupal\Core\Url;
+use Drupal\user\UserInterface;
 
 /**
  * Tests for key authentication provider.
@@ -280,14 +280,14 @@ class KeyAuthTest extends BrowserTestBase {
    *   The key detection method.
    * @param string $param_name
    *   The key parameter name.
-   * @param integer $status_code
+   * @param int $status_code
    *   The expected response status code.
    * @param string $key
    *   The authentication key.
    * @param \Drupal\user\UserInterface $user
    *   The user making the request.
    */
-  public function keyAuthRequest($detection_method = NULL, $param_name = NULL, $status_code = 200, $key = NULL, $user = NULL) {
+  public function keyAuthRequest($detection_method = NULL, $param_name = NULL, $status_code = 200, $key = NULL, UserInterface $user = NULL) {
     // Check if no key or detection method was provided.
     if (!$detection_method || !$key) {
       // Make a regular request.
@@ -337,7 +337,8 @@ class KeyAuthTest extends BrowserTestBase {
    *
    * @param int $uid
    *   The user entity ID.
-   * @return \Drupa\user\UserInterface|NULL
+   *
+   * @return \Drupa\user\UserInterface|null
    *   A user entity, if found, otherwise NULL.
    */
   public function loadUser($uid) {
