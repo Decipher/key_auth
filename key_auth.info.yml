@@ -1,4 +1,4 @@
-name: 'Key authentication'
+name: 'Key Authentication'
 type: module
 description: 'Provides an authentication provider based on per-user API keys.'
 package: Web services
