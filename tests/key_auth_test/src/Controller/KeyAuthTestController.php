@@ -17,7 +17,7 @@ class KeyAuthTestController extends ControllerBase {
    */
   public function test() {
     $account = $this->currentUser();
-    return ['#markup' => $account->getUsername() . ' - ' . round(microtime(TRUE) * 1000)];
+    return ['#markup' => $account->getAccountName() . ' - ' . round(microtime(TRUE) * 1000)];
   }
 
 }

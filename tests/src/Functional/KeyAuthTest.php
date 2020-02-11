@@ -321,10 +321,10 @@ class KeyAuthTest extends BrowserTestBase {
     if ($user) {
       // If a 200 is expected, the user's name should appear on the page.
       if ($status_code == 200) {
-        $this->assertSession()->pageTextContains($user->getUsername());
+        $this->assertSession()->pageTextContains($user->getAccountName());
       }
       else {
-        $this->assertSession()->pageTextNotContains($user->getUsername());
+        $this->assertSession()->pageTextNotContains($user->getAccountName());
       }
     }
 

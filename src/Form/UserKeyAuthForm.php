@@ -160,7 +160,7 @@ class UserKeyAuthForm extends FormBase {
       ->save();
 
     // Alert the user.
-    drupal_set_message($this->t('A new key has been generated.'));
+    $this->messenger()->addMessage($this->t('A new key has been generated.'));
   }
 
   /**
@@ -173,7 +173,7 @@ class UserKeyAuthForm extends FormBase {
       ->save();
 
     // Alert the user.
-    drupal_set_message($this->t('Your key has been deleted.'));
+    $this->messenger()->addMessage($this->t('Your key has been deleted.'));
   }
 
   /**
