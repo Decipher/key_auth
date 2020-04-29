@@ -6,7 +6,6 @@ use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Drupal\user\UserInterface;
-use Drupal\Component\Utility\Crypt;
 
 /**
  * Class KeyAuth.
@@ -126,7 +125,7 @@ class KeyAuth implements KeyAuthInterface {
 
     do {
       // Generate a key.
-      $key = substr(bin2hex(Crypt::randomBytes($length)), 0, $length);
+      $key = substr(bin2hex(random_bytes($length)), 0, $length);
 
       // Query to see if this key is in use.
       $in_use = $storage
