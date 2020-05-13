@@ -3,6 +3,7 @@ type: module
 description: 'Provides an authentication provider based on per-user API keys.'
 package: Web services
 core: 8.x
+core_version_requirement: ^8 || ^9
 configure: key_auth.settings
 dependencies:
   - drupal:user
