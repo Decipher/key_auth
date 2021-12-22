@@ -94,6 +94,7 @@ class KeyAuth implements KeyAuthInterface {
     $user = $storage
       ->getQuery()
       ->condition('api_key', $key)
+      ->condition('status', 1)
       ->execute();
 
     // Check if a user was found.
