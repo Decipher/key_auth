@@ -46,6 +46,11 @@ SETUP & USAGE
  * To use with core rest, enable the key_auth authentication provider for your
    endpoints of choice.
  * To use with jsonapi, no additional configuration is required.
+ * To use for route authentication, 'key_auth' must be specified as an '_auth'
+   option for the route. E.g.:
+     options:
+       _auth: ['key_auth']
+   See https://www.drupal.org/docs/8/api/authentication-api/overview for details.
  * If Header detection is enabled, pass in a header with the name chosen in the
    configuration, and a value of your user's key
    (ie, api-key: b9a9a0ee50ceab7191282b51c).
