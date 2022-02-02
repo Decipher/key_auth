@@ -1,7 +1,7 @@
 name: 'Key Authentication Test Module'
 type: module
-core_version_requirement: ^8 || ^9
 description: 'Support module for Key authentication testing.'
 package: Testing
+core_version_requirement: ">=8"
 dependencies:
   - key_auth:key_auth
