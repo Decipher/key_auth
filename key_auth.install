@@ -1,0 +1,23 @@
+<?php
+/**
+ * @file
+ * Installation hooks for key_auth module.
+ */
+
+use Drupal\Core\Field\BaseFieldDefinition;
+
+/**
+ * Add api_key field to users table
+ */
+function key_auth_update_8700() {
+  $api_key_definition = BaseFieldDefinition::create('string')
+    ->setLabel(t('API key'))
+    ->setDescription(t('The API key used for authentication.'))
+    ->addConstraint('UniqueField')
+    ->setSettings([
+      'max_length' => 255,
+      'text_processing' => 0,
+    ]);
+    \Drupal::entityDefinitionUpdateManager()
+      ->installFieldStorageDefinition('api_key', 'user', 'user', $api_key_definition);
+}
