@@ -15,6 +15,11 @@ use Drupal\user\UserInterface;
 class KeyAuthTest extends BrowserTestBase {
 
   /**
+   * {@inheritdoc}
+   */
+  protected $defaultTheme = 'stable';
+
+  /**
    * Modules installed for all tests.
    *
    * @var array
