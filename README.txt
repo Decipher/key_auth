@@ -39,6 +39,7 @@ INSTALLATION
 SETUP & USAGE
 -------------
 
+ * Remove View published content permission from role, you are using this module for.
  * Grant users the 'Use key authentication' permission.
  * Configure the basic settings at admin/config/services/key-auth.
  * Users with adequate permissions can view/update/delete their key at
@@ -58,6 +59,8 @@ SETUP & USAGE
    with the name chosen in the configuration, and a value of your user's key
    (ie, ?api-key=b9a9a0ee50ceab7191282b51c).
 
+Please Note:
+To deny the anonymous user role access to a REST endpoint, one need to change permissions and deny the anonymous user the permission "View published content". Then one can enable this module and use Key authentication (as an alternative to Basic authentication) to get access to the endpoint.
 
 SUPPORT REQUESTS
 ----------------
@@ -80,3 +83,4 @@ MAINTAINERS
 
 Current maintainers:
  * mstef - https://www.drupal.org/u/mstef
+ * rajeshreeputra - https://www.drupal.org/u/rajeshreeputra
