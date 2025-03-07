@@ -186,7 +186,7 @@ class KeyAuthTest extends BrowserTestBase {
     $this->assertSession()->statusCodeEquals(403);
 
     // Create a user with adnin access and log in.
-    $user3 = $this->drupalCreateUser(['administer users', 'use key authentication']);
+    $user3 = $this->drupalCreateUser(['use key authentication']);
     $this->drupalLogin($user3);
 
     // Try to access all user forms as admin.
