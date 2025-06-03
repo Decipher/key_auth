@@ -185,7 +185,7 @@ class KeyAuthTest extends BrowserTestBase {
     $this->drupalGet(Url::fromRoute('key_auth.user_key_auth_form', ['user' => $user1->id()]));
     $this->assertSession()->statusCodeEquals(403);
 
-    // Create a user with adnin access and log in.
+    // Create a user with admin access and log in.
     $user3 = $this->drupalCreateUser(['use key authentication']);
     $this->drupalLogin($user3);
 
@@ -343,7 +343,7 @@ class KeyAuthTest extends BrowserTestBase {
    * @param int $uid
    *   The user entity ID.
    *
-   * @return \Drupa\user\UserInterface|null
+   * @return \Drupal\user\UserInterface|null
    *   A user entity, if found, otherwise NULL.
    */
   public function loadUser($uid) {

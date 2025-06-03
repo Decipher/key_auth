@@ -63,7 +63,7 @@ class KeyAuth implements KeyAuthInterface {
     // Extract the configured detection methods.
     $methods = $this->config->get('detection_methods');
 
-    // Extract the paramater name.
+    // Extract the parameter name.
     $param_name = $this->config->get('param_name');
 
     // Check if header detection is enabled.
