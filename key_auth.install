@@ -5,6 +5,17 @@
  * Install, update and uninstall functions for the Key Auth module.
  */
 
+use Drupal\Core\Database\Database;
+use Drupal\Core\Field\BaseFieldDefinition;
+use Drupal\user\UserInterface;
+
+/**
+ * Implements hook_install().
+ */
+function key_auth_install() {
+  key_auth_update_10003();
+}
+
 /**
  * Update api_key field to use case-sensitive matching, DB index.
  */
@@ -38,4 +49,64 @@ function key_auth_update_10001() {
 function key_auth_update_10002() {
   _key_auth_ensure_api_key_index();
   return t('Added index to api_key field.');
+}
+
+/**
+ * Migrate user keys to new encrypted field and delete old plaintext field.
+ */
+function key_auth_update_10003() {
+  // Adapted from example provided by:
+  // https://www.drupal.org/docs/drupal-apis/update-api/updating-entities-and-fields-in-drupal-8#s-updating-a-base-field-type
+  $db = Database::getConnection();
+  $transaction = $db->startTransaction();
+
+  $entity_type_manager = \Drupal::entityTypeManager();
+  $bundle_of = 'user';
+
+  /** @var \Drupal\user\UserStorage $storage */
+  $storage = $entity_type_manager->getStorage($bundle_of);
+
+  // If there is no data table defined then use the base table.
+  $table_name = $storage->getDataTable() ?: $storage->getBaseTable();
+  $definition_manager = \Drupal::entityDefinitionUpdateManager();
+  $bundle_definition = $entity_type_manager->getDefinition($bundle_of);
+  $id_key = $bundle_definition->getKey('id');
+
+  // Store existing API key values.
+  $users = $db->select($table_name)
+    ->fields($table_name, [$id_key, 'api_key'])
+    ->isNotNull('api_key')
+    ->execute()
+    ->fetchAllKeyed();
+
+  \Drupal::logger('key_auth')->notice(print_r($users, TRUE));
+
+  // Clear old values
+  $db->update($table_name)->fields(['api_key' => NULL])->execute();
+
+  // Uninstall the field.
+  $field_storage_definition = $definition_manager->getFieldStorageDefinition('api_key', $bundle_of);
+  $definition_manager->uninstallFieldStorageDefinition($field_storage_definition);
+
+  // Create new field definition
+  $new_field_definition = BaseFieldDefinition::create('password')
+    ->setLabel(t('API key'))
+    ->setDescription(t('The API key used for authentication.'))
+    ->addConstraint('UniqueField')
+    ->setSettings([
+      'max_length' => 255,
+      'text_processing' => 0,
+    ]);
+
+  $definition_manager->installFieldStorageDefinition('api_key', $bundle_of, $bundle_of, $new_field_definition);
+
+  // Set all users' API keys back to their value in the new password field.
+  foreach ($users as $user_id => $api_key) {
+    $user = $storage->load($user_id);
+    if ($user instanceof UserInterface) {
+      $user->set('api_key', $api_key)->save();
+    }
+  }
+
+  unset($transaction);
 }

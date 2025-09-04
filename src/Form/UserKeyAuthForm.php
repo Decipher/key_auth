@@ -67,9 +67,13 @@ class UserKeyAuthForm extends FormBase {
         '#tag' => 'h3',
         '#value' => $this->t('Key'),
       ],
+      'description' => [
+        '#type' => 'item',
+        '#markup' => '<small>Your key is only viewable once, when you click "Generate new key"</small>',
+      ],
       'key' => [
         '#type' => 'item',
-        '#markup' => $key ? $key : $this->t('You currently do not have a key'),
+        '#markup' => $key ? preg_replace('/./', '*', $key) : $this->t('You currently do not have a key'),
       ],
     ];
 
@@ -94,12 +98,12 @@ class UserKeyAuthForm extends FormBase {
         ],
         'instructions' => [
           '#type' => 'item',
-          '#markup' => $this->t('Include the following header in your API requests.'),
+          '#markup' => $this->t('Include the following header in your API requests.<br><small>Note that &lt;your key&gt; should be the value provided when you click "Generate new key"</small>'),
         ],
         'example' => [
           '#type' => 'html_tag',
           '#tag' => 'pre',
-          '#value' => $config->get('param_name') . ': ' . $key,
+          '#value' => $config->get('param_name') . ': &lt;your key&gt;',
         ],
       ];
     }
@@ -114,12 +118,12 @@ class UserKeyAuthForm extends FormBase {
         ],
         'instructions' => [
           '#type' => 'item',
-          '#markup' => $this->t('Include the following query in the URL of your API requests.'),
+          '#markup' => $this->t('Include the following query in the URL of your API requests.<br><small>Note that &lt;your key&gt; should be the value provided when you click "Generate new key</small>"'),
         ],
         'example' => [
           '#type' => 'html_tag',
           '#tag' => 'pre',
-          '#value' => '?' . $config->get('param_name') . '=' . $key,
+          '#value' => '?' . $config->get('param_name') . '=&lt;your key&gt;',
         ],
       ];
     }
@@ -152,14 +156,19 @@ class UserKeyAuthForm extends FormBase {
    * {@inheritdoc}
    */
   public function submitForm(array &$form, FormStateInterface $form_state) {
-    // Generate a new key.
     /** @var \Drupal\user\UserInterface|null $user */
     $user = $this->entityTypeManager->getStorage('user')->load($form['#uid']);
 
     if ($user instanceof UserInterface) {
-      $user->set('api_key', $this->keyAuth->generateKey());
+      // Generate a new key.
+      $key = $this->keyAuth->generateKey();
+
+      // Save it to the user.
+      $user->set('api_key', $key);
       $user->save();
-      $this->messenger()->addMessage($this->t('A new key has been generated.'));
+
+      // Alert the user.
+      $this->messenger()->addMessage($this->t('A new key has been generated. You can only view this once:<br>@key', ["@key" => $key]));
     }
     else {
       $this->messenger()->addError($this->t('The user could not be loaded; no key was generated.'));

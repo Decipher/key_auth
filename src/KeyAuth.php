@@ -4,6 +4,7 @@ namespace Drupal\key_auth;
 
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Password\PasswordInterface;
 use Drupal\user\UserInterface;
 use Symfony\Component\HttpFoundation\Request;
 
@@ -31,6 +32,7 @@ class KeyAuth implements KeyAuthInterface {
   public function __construct(
     protected ConfigFactoryInterface $configFactory,
     protected EntityTypeManagerInterface $entityTypeManager,
+    protected PasswordInterface $passwordChecker,
   ) {}
 
   /**
@@ -73,7 +75,7 @@ class KeyAuth implements KeyAuthInterface {
     $user = $storage
       ->getQuery()
       ->accessCheck(FALSE)
-      ->condition('api_key', $key)
+      ->condition('api_key', $this->passwordChecker->hash($key))
       ->condition('status', 1)
       ->execute();
 
