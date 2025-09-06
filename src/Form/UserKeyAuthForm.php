@@ -66,7 +66,7 @@ class UserKeyAuthForm extends FormBase {
   /**
    * {@inheritdoc}
    */
-  public function buildForm(array $form, FormStateInterface $form_state, UserInterface $user = NULL) {
+  public function buildForm(array $form, FormStateInterface $form_state, ?UserInterface $user = NULL) {
     // Extract the user's key.
     $key = $user->api_key->value;
 

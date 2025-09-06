@@ -292,7 +292,7 @@ class KeyAuthTest extends BrowserTestBase {
    * @param \Drupal\user\UserInterface $user
    *   The user making the request.
    */
-  public function keyAuthRequest($detection_method = NULL, $param_name = NULL, $status_code = 200, $key = NULL, UserInterface $user = NULL) {
+  public function keyAuthRequest($detection_method = NULL, $param_name = NULL, $status_code = 200, $key = NULL, ?UserInterface $user = NULL) {
     // Check if no key or detection method was provided.
     if (!$detection_method || !$key) {
       // Make a regular request.
