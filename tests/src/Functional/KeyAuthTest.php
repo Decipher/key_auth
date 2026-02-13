@@ -140,15 +140,19 @@ class KeyAuthTest extends BrowserTestBase {
     // Log in.
     $this->drupalLogin($user2);
 
-    // Set a key.
-    $user2->set('api_key', $this->keyAuth->generateKey())->save();
+    // Set a key and compute the prefix for lookup.
+    $key2 = $this->keyAuth->generateKey();
+    $prefix2 = substr(hash('sha256', $key2), 0, 8);
+    $user2->set('api_key', $key2);
+    $user2->set('api_key_prefix', $prefix2);
+    $user2->save();
 
     // Access should be granted.
     $this->drupalGet(Url::fromRoute('key_auth.user_key_auth_form', ['user' => $user2->id()]));
     $this->assertSession()->statusCodeEquals(200);
 
-    // Check that the key is on the page.
-    $this->assertSession()->pageTextContains($user2->api_key->value);
+    // Check that the key is generated.
+    $this->assertSession()->pageTextContains(str_repeat('*', \strlen($user2->api_key->value)));
 
     // Check that both buttons appear.
     $this->assertSession()->elementExists('css', '#edit-new');
@@ -165,7 +169,7 @@ class KeyAuthTest extends BrowserTestBase {
     $this->submitForm([], 'Generate new key');
     $user2 = $this->loadUser($user2->id());
     $this->assertNotEmpty($user2->api_key->value);
-    $this->assertSession()->pageTextContains($user2->api_key->value);
+    $this->assertSession()->pageTextContains(str_repeat('*', \strlen($user2->api_key->value)));
     $this->assertSession()->elementExists('css', '#edit-delete');
 
     // Check that the authentication options are present on the form.
@@ -220,14 +224,18 @@ class KeyAuthTest extends BrowserTestBase {
     // Create a user that can use key authentication.
     $user = $this->drupalCreateUser(['use key authentication']);
 
-    // Assign the user a key.
-    $user->set('api_key', $this->keyAuth->generateKey())->save();
+    // Assign the user a key and compute the prefix for lookup.
+    $key = $this->keyAuth->generateKey();
+    $prefix = substr(hash('sha256', $key), 0, 8);
+    $user->set('api_key', $key);
+    $user->set('api_key_prefix', $prefix);
+    $user->save();
 
     // Test the authentication via query.
-    $this->keyAuthRequest(KeyAuth::DETECTION_METHOD_QUERY, $param_name, 200, $user->api_key->value, $user);
+    $this->keyAuthRequest(KeyAuth::DETECTION_METHOD_QUERY, $param_name, 200, $key, $user);
 
     // Test the authentication via header.
-    $this->keyAuthRequest(KeyAuth::DETECTION_METHOD_HEADER, $param_name, 200, $user->api_key->value, $user);
+    $this->keyAuthRequest(KeyAuth::DETECTION_METHOD_HEADER, $param_name, 200, $key, $user);
 
     // Test the authentication via query with the wrong key.
     $this->keyAuthRequest(KeyAuth::DETECTION_METHOD_QUERY, $param_name, 403, $this->keyAuth->generateKey(), $user);
@@ -239,10 +247,10 @@ class KeyAuthTest extends BrowserTestBase {
     $this->keyAuthConfig->set('detection_methods', [])->save();
 
     // Test the authentication via query.
-    $this->keyAuthRequest(KeyAuth::DETECTION_METHOD_QUERY, $param_name, 403, $user->api_key->value, $user);
+    $this->keyAuthRequest(KeyAuth::DETECTION_METHOD_QUERY, $param_name, 403, $key, $user);
 
     // Test the authentication via header.
-    $this->keyAuthRequest(KeyAuth::DETECTION_METHOD_HEADER, $param_name, 403, $user->api_key->value, $user);
+    $this->keyAuthRequest(KeyAuth::DETECTION_METHOD_HEADER, $param_name, 403, $key, $user);
 
     // Re-enable both key detection methods.
     $this->keyAuthConfig->set('detection_methods', [
@@ -254,37 +262,41 @@ class KeyAuthTest extends BrowserTestBase {
     $this->keyAuthConfig->set('param_name', 'API_KEY')->save();
 
     // Test the authentication via query using the new parameter name.
-    $this->keyAuthRequest(KeyAuth::DETECTION_METHOD_QUERY, 'API_KEY', 200, $user->api_key->value, $user);
+    $this->keyAuthRequest(KeyAuth::DETECTION_METHOD_QUERY, 'API_KEY', 200, $key, $user);
 
     // Test the authentication via header using the new parameter name.
-    $this->keyAuthRequest(KeyAuth::DETECTION_METHOD_HEADER, 'API_KEY', 200, $user->api_key->value, $user);
+    $this->keyAuthRequest(KeyAuth::DETECTION_METHOD_HEADER, 'API_KEY', 200, $key, $user);
 
     // Change the parameter name again.
     $this->keyAuthConfig->set('param_name', 'test-auth')->save();
 
     // Test the authentication via query using the new parameter name.
-    $this->keyAuthRequest(KeyAuth::DETECTION_METHOD_QUERY, 'test-auth', 200, $user->api_key->value, $user);
+    $this->keyAuthRequest(KeyAuth::DETECTION_METHOD_QUERY, 'test-auth', 200, $key, $user);
 
     // Test the authentication via header using the new parameter name.
-    $this->keyAuthRequest(KeyAuth::DETECTION_METHOD_HEADER, 'test-auth', 200, $user->api_key->value, $user);
+    $this->keyAuthRequest(KeyAuth::DETECTION_METHOD_HEADER, 'test-auth', 200, $key, $user);
 
     // Test the authentication via query using the old parameter name.
-    $this->keyAuthRequest(KeyAuth::DETECTION_METHOD_QUERY, $param_name, 403, $user->api_key->value, $user);
+    $this->keyAuthRequest(KeyAuth::DETECTION_METHOD_QUERY, $param_name, 403, $key, $user);
 
     // Test the authentication via header using the old parameter name.
-    $this->keyAuthRequest(KeyAuth::DETECTION_METHOD_HEADER, $param_name, 403, $user->api_key->value, $user);
+    $this->keyAuthRequest(KeyAuth::DETECTION_METHOD_HEADER, $param_name, 403, $key, $user);
 
     // Create a new user that cannot use key authentication.
     $user = $this->drupalCreateUser([]);
 
-    // Assign the user a key.
-    $user->set('api_key', $this->keyAuth->generateKey())->save();
+    // Assign the user a key and compute the prefix for lookup.
+    $key = $this->keyAuth->generateKey();
+    $prefix = substr(hash('sha256', $key), 0, 8);
+    $user->set('api_key', $key);
+    $user->set('api_key_prefix', $prefix);
+    $user->save();
 
     // Test the authentication via query.
-    $this->keyAuthRequest(KeyAuth::DETECTION_METHOD_QUERY, 'test-auth', 403, $user->api_key->value, $user);
+    $this->keyAuthRequest(KeyAuth::DETECTION_METHOD_QUERY, 'test-auth', 403, $key, $user);
 
     // Test the authentication via header.
-    $this->keyAuthRequest(KeyAuth::DETECTION_METHOD_HEADER, 'test-auth', 403, $user->api_key->value, $user);
+    $this->keyAuthRequest(KeyAuth::DETECTION_METHOD_HEADER, 'test-auth', 403, $key, $user);
   }
 
   /**
