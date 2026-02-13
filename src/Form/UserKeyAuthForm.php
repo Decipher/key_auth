@@ -1,8 +1,9 @@
 <?php
-
 namespace Drupal\key_auth\Form;
 
 use Drupal\Core\Access\AccessResult;
+use Drupal\Core\Ajax\AjaxResponse;
+use Drupal\Core\Ajax\OpenModalDialogCommand;
 use Drupal\Core\Config\ConfigFactory;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormBase;
@@ -10,6 +11,7 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Session\AccountProxyInterface;
 use Drupal\key_auth\KeyAuth;
 use Drupal\key_auth\KeyAuthInterface;
+use Drupal\user\Entity\User;
 use Drupal\user\UserInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
@@ -49,6 +51,34 @@ class UserKeyAuthForm extends FormBase {
   }
 
   /**
+   * Builds an AJAX response which displays the key in a modal.
+   *
+   * @param string $key
+   *   The API key to display.
+   *
+   * @return \Drupal\Core\Ajax\AjaxResponse
+   *   The AJAX response which opens the modal dialog.
+   */
+  public function displayKeyInModal($key) {
+    $response = new AjaxResponse();
+    $modal_form = [
+      '#markup' => '<pre><code>' . $key . '</code></pre>',
+      // Attach a small script to refresh the page when this dialog
+      // is closed, to update the page with API key usage instructions.
+      '#attached' => [
+        'library' => [
+          'key_auth/modal',
+        ],
+      ],
+    ];
+    $options = [
+      'width' => '75%',
+    ];
+    $response->addCommand(new OpenModalDialogCommand('API Key', $modal_form, $options));
+    return $response;
+  }
+
+  /**
    * {@inheritdoc}
    */
   public function buildForm(array $form, FormStateInterface $form_state, ?UserInterface $user = NULL) {
@@ -60,6 +90,9 @@ class UserKeyAuthForm extends FormBase {
 
     // Store the user ID.
     $form['#uid'] = $user->id();
+
+    // Attach dialog AJAX library so OpenModalDialogCommand works.
+    $form['#attached']['library'][] = 'core/drupal.dialog.ajax';
 
     $form['key'] = [
       'label' => [
@@ -139,6 +172,10 @@ class UserKeyAuthForm extends FormBase {
         'new' => [
           '#type' => 'submit',
           '#value' => $this->t('Generate new key'),
+          '#submit' => ['::generateNewKeySubmit'],
+          '#ajax' => [
+            'callback' => '::ajaxGenerateNewKey',
+          ],
         ],
         'delete' => [
           '#type' => 'submit',
@@ -156,16 +193,33 @@ class UserKeyAuthForm extends FormBase {
    * {@inheritdoc}
    */
   public function submitForm(array &$form, FormStateInterface $form_state) {
+    // Intentionally left empty. Each button has its own submit handler.
+  }
+
+  /**
+   * Submit handler for generating a new key.
+   *
+   * @param array $form
+   *   Form array.
+   * @param \Drupal\Core\Form\FormStateInterface $form_state
+   *   Form state.
+   */
+  public function generateNewKeySubmit(array &$form, FormStateInterface $form_state) {
     /** @var \Drupal\user\UserInterface|null $user */
     $user = $this->entityTypeManager->getStorage('user')->load($form['#uid']);
 
     if ($user instanceof UserInterface) {
       // Generate a new key.
       $key = $this->keyAuth->generateKey();
+      $prefix = substr(hash('sha256', $key), 0, 8);
 
       // Save it to the user.
-      $user->set('api_key', $key);
-      $user->save();
+      $user->set('api_key', $key)
+        ->set('api_key_prefix', $prefix)
+        ->save();
+
+      // Store the key on the form state so the AJAX callback can access it.
+      $form_state->set('generated_api_key', $key);
 
       // Alert the user.
       $this->messenger()->addMessage($this->t('A new key has been generated. You can only view this once:<br>@key', ["@key" => $key]));
@@ -173,6 +227,18 @@ class UserKeyAuthForm extends FormBase {
     else {
       $this->messenger()->addError($this->t('The user could not be loaded; no key was generated.'));
     }
+  }
+
+  /**
+   * AJAX callback for the "Generate new key" button.
+   *
+   * @return \Drupal\Core\Ajax\AjaxResponse
+   *   The AJAX response that opens the modal dialog.
+   */
+  public function ajaxGenerateNewKey(array &$form, FormStateInterface $form_state) {
+    $key = $form_state->get('generated_api_key');
+    $form_state->setRebuild();
+    return $this->displayKeyInModal($key);
   }
 
   /**

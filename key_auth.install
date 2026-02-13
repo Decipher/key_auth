@@ -89,7 +89,7 @@ function key_auth_update_10003() {
   $definition_manager->uninstallFieldStorageDefinition($field_storage_definition);
 
   // Create new field definition
-  $new_field_definition = BaseFieldDefinition::create('password')
+  $new_key_definition = BaseFieldDefinition::create('password')
     ->setLabel(t('API key'))
     ->setDescription(t('The API key used for authentication.'))
     ->addConstraint('UniqueField')
@@ -97,14 +97,25 @@ function key_auth_update_10003() {
       'max_length' => 255,
       'text_processing' => 0,
     ]);
+  $new_prefix_definition = BaseFieldDefinition::create('string')
+    ->setLabel(t('Hash prefix'))
+    ->setDescription(t('The first 8 characters of the hashed API key, used for lookup.'))
+    ->setSettings([
+      'max_length' => 8,
+      'text_processing' => 0
+    ]);
 
-  $definition_manager->installFieldStorageDefinition('api_key', $bundle_of, $bundle_of, $new_field_definition);
+  $definition_manager->installFieldStorageDefinition('api_key', $bundle_of, $bundle_of, $new_key_definition);
+  $definition_manager->installFieldStorageDefinition('api_key_prefix', $bundle_of, $bundle_of, $new_prefix_definition);
 
   // Set all users' API keys back to their value in the new password field.
   foreach ($users as $user_id => $api_key) {
     $user = $storage->load($user_id);
     if ($user instanceof UserInterface) {
-      $user->set('api_key', $api_key)->save();
+      $prefix = substr(hash('sha256', $api_key), 0, 8);
+      $user->set('api_key', $api_key)
+        ->set('api_key_prefix', $prefix)
+        ->save();
     }
   }
 

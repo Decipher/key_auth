@@ -1,0 +1,7 @@
+modal:
+  js:
+    js/modal.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+    - core/jquery

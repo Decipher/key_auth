@@ -71,18 +71,22 @@ class KeyAuth implements KeyAuthInterface {
     // Load user storage.
     $storage = $this->entityTypeManager->getStorage('user');
 
-    // Query to find a user with this key.
-    $user = $storage
-      ->getQuery()
+    $prefix = substr(hash('sha256', $key), 0, 8);
+
+    // Query to find UIDs matching hashed key prefix.
+    $uids = $storage->getQuery()
       ->accessCheck(FALSE)
-      ->condition('api_key', $this->passwordChecker->hash($key))
+      ->condition('api_key_prefix', $prefix)
       ->condition('status', 1)
       ->execute();
 
-    // Check if a user was found.
-    if ($user) {
-      // Load and return the user.
-      return $storage->load(reset($user));
+    /** @var \Drupal\user\UserInterface $user */
+    foreach ($storage->loadMultiple($uids) as $user) {
+      // Check if this user matches API key
+      if ($this->passwordChecker->check($key, $user->api_key->value)) {
+        // Return the user.
+        return $user;
+      }
     }
 
     return NULL;
