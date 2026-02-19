@@ -2,9 +2,6 @@ key_auth.settings:
   type: config_object
   label: 'Key authentication settings.'
   mapping:
-    auto_generate_keys:
-      type: boolean
-      label: 'Generate keys automatically for new users'
     key_length:
       type: integer
       label: 'Key length'

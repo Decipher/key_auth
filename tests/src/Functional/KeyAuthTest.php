@@ -67,37 +67,6 @@ class KeyAuthTest extends BrowserTestBase {
   }
 
   /**
-   * Test automatically generating a key for new users.
-   */
-  public function testUserAutoKeyGeneration() {
-    // Enable auto key generation.
-    $this->keyAuthConfig->set('auto_generate_keys', TRUE);
-    $this->keyAuthConfig->save();
-
-    // Create a user with key authentication access.
-    $user = $this->drupalCreateUser(['use key authentication']);
-
-    // Check that a key is present.
-    $this->assertNotEmpty($user->api_key->value);
-
-    // Create a user without key authentication access.
-    $user = $this->drupalCreateUser([]);
-
-    // Check that a key is not present.
-    $this->assertEmpty($user->api_key->value);
-
-    // Disable auto key generation.
-    $this->keyAuthConfig->set('auto_generate_keys', FALSE);
-    $this->keyAuthConfig->save();
-
-    // Grant access to use key auth to authenticated users.
-    $user = $this->drupalCreateUser(['use key authentication']);
-
-    // Check that a key is not present.
-    $this->assertEmpty($user->api_key->value);
-  }
-
-  /**
    * Test random key generation.
    */
   public function testRandomKey() {

@@ -1,4 +1,3 @@
-auto_generate_keys: true
 key_length: 32
 param_name: 'api-key'
 detection_methods:
