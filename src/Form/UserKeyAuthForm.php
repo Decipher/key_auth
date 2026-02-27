@@ -106,7 +106,7 @@ class UserKeyAuthForm extends FormBase {
       ],
       'key' => [
         '#type' => 'item',
-        '#markup' => $key ? preg_replace('/./', '*', $key) : $this->t('You currently do not have a key'),
+        '#markup' => $key ? '******************************' : $this->t('You currently do not have a key'),
       ],
     ];
 

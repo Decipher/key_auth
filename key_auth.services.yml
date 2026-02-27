@@ -1,7 +1,7 @@
 services:
   key_auth:
     class: Drupal\key_auth\KeyAuth
-    arguments: ['@config.factory', '@entity_type.manager']
+    arguments: ['@config.factory', '@entity_type.manager', '@password']
   key_auth.authentication.key_auth:
     class: Drupal\key_auth\Authentication\Provider\KeyAuth
     arguments: ['@key_auth']
