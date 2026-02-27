@@ -121,7 +121,7 @@ class KeyAuthTest extends BrowserTestBase {
     $this->assertSession()->statusCodeEquals(200);
 
     // Check that the key is generated.
-    $this->assertSession()->pageTextContains(str_repeat('*', \strlen($user2->api_key->value)));
+    $this->assertSession()->pageTextContains('******************************');
 
     // Check that both buttons appear.
     $this->assertSession()->elementExists('css', '#edit-new');
@@ -138,7 +138,7 @@ class KeyAuthTest extends BrowserTestBase {
     $this->submitForm([], 'Generate new key');
     $user2 = $this->loadUser($user2->id());
     $this->assertNotEmpty($user2->api_key->value);
-    $this->assertSession()->pageTextContains(str_repeat('*', \strlen($user2->api_key->value)));
+    $this->assertSession()->pageTextContains('******************************');
     $this->assertSession()->elementExists('css', '#edit-delete');
 
     // Check that the authentication options are present on the form.
