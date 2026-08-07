@@ -78,7 +78,7 @@ class KeyAuthSettingsForm extends ConfigFormBase {
       ->set('auto_generate_keys', (bool) $form_state->getValue('auto_generate_keys'))
       ->set('key_length', $form_state->getValue('key_length'))
       ->set('param_name', $form_state->getValue('param_name'))
-      ->set('detection_methods', array_values($form_state->getValue('detection_methods')))
+      ->set('detection_methods', array_filter(array_values($form_state->getValue('detection_methods'))))
       ->save();
   }
 
