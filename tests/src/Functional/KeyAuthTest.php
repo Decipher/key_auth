@@ -2,9 +2,12 @@
 
 namespace Drupal\Tests\key_auth\Functional;
 
+use Drupal\Core\Config\Config;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Tests\BrowserTestBase;
 use Drupal\key_auth\KeyAuth;
 use Drupal\Core\Url;
+use Drupal\key_auth\KeyAuthInterface;
 use Drupal\user\UserInterface;
 
 /**
@@ -28,24 +31,18 @@ class KeyAuthTest extends BrowserTestBase {
 
   /**
    * The key auth service.
-   *
-   * @var \Drupal\key_auth\KeyAuthInterface
    */
-  protected $keyAuth;
+  protected KeyAuthInterface $keyAuth;
 
   /**
    * The module configuration.
-   *
-   * @var \Drupal\Core\Config\ImmutableConfig
    */
-  protected $keyAuthConfig;
+  protected Config $keyAuthConfig;
 
   /**
-   * User storage.
-   *
-   * @var \Drupal\user\userStorage
+   * The entity type manager.
    */
-  protected $userStorage;
+  protected EntityTypeManagerInterface $entityTypeManager;
 
   /**
    * {@inheritdoc}
@@ -54,7 +51,7 @@ class KeyAuthTest extends BrowserTestBase {
     parent::setUp();
     $this->keyAuth = $this->container->get('key_auth');
     $this->keyAuthConfig = $this->config('key_auth.settings');
-    $this->userStorage = $this->container->get('entity_type.manager')->getStorage('user');
+    $this->entityTypeManager = $this->container->get('entity_type.manager');
   }
 
   /**
@@ -359,8 +356,9 @@ class KeyAuthTest extends BrowserTestBase {
    *   A user entity, if found, otherwise NULL.
    */
   public function loadUser($uid) {
-    $this->userStorage->resetCache([$uid]);
-    return $this->userStorage->load($uid);
+    $user_storage = $this->entityTypeManager->getStorage('user');
+    $user_storage->resetCache([$uid]);
+    return $user_storage->load($uid);
   }
 
 }
