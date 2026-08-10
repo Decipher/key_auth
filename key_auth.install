@@ -1,0 +1,32 @@
+<?php
+
+/**
+ * @file
+ * Install, update and uninstall functions for the Key Auth module.
+ */
+
+/**
+ * Update api_key field to use case-sensitive matching.
+ */
+function key_auth_update_10001() {
+  $manager = \Drupal::entityDefinitionUpdateManager();
+  $definition = $manager->getFieldStorageDefinition('api_key', 'user');
+
+  if ($definition) {
+    $settings = $definition->getSettings();
+    $settings['case_sensitive'] = TRUE;
+    $definition->setSettings($settings);
+    $manager->updateFieldStorageDefinition($definition);
+    return t('Updated api_key field to use case-sensitive matching.');
+  }
+
+  return t('Field api_key not found.');
+}
+
+/**
+ * Add database index to api_key field for improved query performance.
+ */
+function key_auth_update_10002() {
+  _key_auth_ensure_api_key_index();
+  return t('Added index to api_key field.');
+}

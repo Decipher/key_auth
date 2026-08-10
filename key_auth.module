@@ -23,6 +23,7 @@ function key_auth_entity_base_field_info(EntityTypeInterface $entity_type) {
       ->setSettings([
         'max_length' => 255,
         'text_processing' => 0,
+        'case_sensitive' => TRUE,
       ]);
 
     return $fields;
@@ -44,5 +45,38 @@ function key_auth_user_insert(EntityInterface $entity) {
       $entity->set('api_key', $key_auth->generateKey())
         ->save();
     }
+  }
+}
+
+/**
+ * Implements hook_modules_installed().
+ */
+function key_auth_modules_installed($modules): void {
+  // We cannot use hook_install() because our new api_key
+  // base field does not exist there yet.
+  if (in_array('key_auth', $modules)) {
+    _key_auth_ensure_api_key_index();
+  }
+}
+
+/**
+ * Ensures the api_key field has a database index.
+ *
+ * @internal
+ */
+function _key_auth_ensure_api_key_index(): void {
+  $schema = \Drupal::database()->schema();
+  $table = 'users_field_data';
+  $index_name = 'user_field__api_key';
+
+  if ($schema->fieldExists($table, 'api_key') && !$schema->indexExists($table, $index_name)) {
+    $schema->addIndex($table, $index_name, ['api_key'], [
+      'fields' => [
+        'api_key' => [
+          'type' => 'varchar',
+          'length' => 255,
+        ],
+      ],
+    ]);
   }
 }
