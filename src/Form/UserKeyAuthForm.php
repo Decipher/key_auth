@@ -2,15 +2,16 @@
 
 namespace Drupal\key_auth\Form;
 
+use Drupal\Core\Access\AccessResult;
+use Drupal\Core\Config\ConfigFactory;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
-use Symfony\Component\DependencyInjection\ContainerInterface;
+use Drupal\Core\Session\AccountProxyInterface;
 use Drupal\key_auth\KeyAuth;
 use Drupal\key_auth\KeyAuthInterface;
 use Drupal\user\UserInterface;
-use Drupal\user\Entity\User;
-use Drupal\Core\Access\AccessResult;
-use Drupal\Core\Config\ConfigFactory;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Class UserKeyAuthForm.
@@ -18,6 +19,18 @@ use Drupal\Core\Config\ConfigFactory;
  * Provides a form to manage the user's key for authentication.
  */
 class UserKeyAuthForm extends FormBase {
+  /**
+   * The Current User.
+   *
+   * @var \Drupal\Core\Session\AccountProxyInterface
+   */
+  protected $currentUser;
+  /**
+   * The EntityTypeManager.
+   *
+   * @var \Drupal\Core\Entity\EntityTypeManagerInterface
+   */
+  protected $entityTypeManager;
 
   /**
    * The key authentication service.
@@ -36,12 +49,18 @@ class UserKeyAuthForm extends FormBase {
   /**
    * Constructs a new UserKeyAuthForm.
    *
+   * @param \Drupal\Core\Session\AccountProxyInterface $current_user
+   *   The AccountProxyInterface service.
+   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
+   *   The EntityTypeManager service.
    * @param \Drupal\key_auth\KeyAuthInterface $key_auth
    *   The key authentication service.
    * @param \Drupal\Core\Config\ConfigFactory $config_factory
    *   The config factory service.
    */
-  public function __construct(KeyAuthInterface $key_auth, ConfigFactory $config_factory) {
+  public function __construct(AccountProxyInterface $current_user, EntityTypeManagerInterface $entity_type_manager, KeyAuthInterface $key_auth, ConfigFactory $config_factory) {
+    $this->currentUser = $current_user;
+    $this->entityTypeManager = $entity_type_manager;
     $this->keyAuth = $key_auth;
     $this->config = $config_factory->get('key_auth.settings');
   }
@@ -51,6 +70,8 @@ class UserKeyAuthForm extends FormBase {
    */
   public static function create(ContainerInterface $container) {
     return new static(
+      $container->get('current_user'),
+      $container->get('entity_type.manager'),
       $container->get('key_auth'),
       $container->get('config.factory')
     );
@@ -66,7 +87,10 @@ class UserKeyAuthForm extends FormBase {
   /**
    * {@inheritdoc}
    */
-  public function buildForm(array $form, FormStateInterface $form_state, UserInterface $user = NULL) {
+  public function buildForm(array $form, FormStateInterface $form_state, ?UserInterface $user = NULL) {
+    if (!$user) {
+      throw new \InvalidArgumentException('A user must be provided to build the key authentication form.');
+    }
     // Extract the user's key.
     $key = $user->api_key->value;
 
@@ -134,8 +158,8 @@ class UserKeyAuthForm extends FormBase {
       ];
     }
 
-    if ($user->id() == $this->currentUser()->id() && $this->currentUser()->hasPermission('manage own auth keys')
-      || $this->currentUser()->hasPermission('manage any auth keys')) {
+    if ($user->id() == $this->currentUser->id() && $this->currentUser->hasPermission('manage own auth keys')
+      || $this->currentUser->hasPermission('manage any auth keys')) {
       $form['actions'] = [
         'new' => [
           '#type' => 'submit',
@@ -158,12 +182,19 @@ class UserKeyAuthForm extends FormBase {
    */
   public function submitForm(array &$form, FormStateInterface $form_state) {
     // Generate a new key.
-    User::load($form['#uid'])
-      ->set('api_key', $this->keyAuth->generateKey())
-      ->save();
+    /** @var \Drupal\user\UserInterface|null $user */
+    $user = $this->entityTypeManager
+      ->getStorage('user')
+      ->load($form['#uid']);
 
-    // Alert the user.
-    $this->messenger()->addMessage($this->t('A new key has been generated.'));
+    if ($user) {
+      $user->set('api_key', $this->keyAuth->generateKey());
+      $user->save();
+      $this->messenger()->addMessage($this->t('A new key has been generated.'));
+    }
+    else {
+      $this->messenger()->addError($this->t('The user could not be loaded; no key was generated.'));
+    }
   }
 
   /**
@@ -171,12 +202,19 @@ class UserKeyAuthForm extends FormBase {
    */
   public function deleteKey(array &$form, FormStateInterface $form_state) {
     // Delete the key.
-    User::load($form['#uid'])
-      ->set('api_key', NULL)
-      ->save();
+    /** @var \Drupal\user\UserInterface|null $user */
+    $user = $this->entityTypeManager
+      ->getStorage('user')
+      ->load($form['#uid']);
 
-    // Alert the user.
-    $this->messenger()->addMessage($this->t('Your key has been deleted.'));
+    if ($user) {
+      $user->set('api_key', NULL);
+      $user->save();
+      $this->messenger()->addMessage($this->t('Your key has been deleted.'));
+    }
+    else {
+      $this->messenger()->addError($this->t('The user could not be loaded; no key was deleted.'));
+    }
   }
 
   /**
@@ -189,16 +227,13 @@ class UserKeyAuthForm extends FormBase {
    *   The access result.
    */
   public function checkAccess(UserInterface $user) {
-    // Load the current user.
-    $current_user = User::load($this->currentUser()->id());
-
     // Check if the user being edited is not the current user.
-    if ($user->id() != $current_user->id()) {
+    if ($user->id() != $this->currentUser->id()) {
       // Check admin-access.
-      $access = AccessResult::allowedIfHasPermissions($current_user, ['manage any auth keys'], 'OR');
+      $access = AccessResult::allowedIfHasPermissions($this->currentUser, ['manage any auth keys'], 'OR');
     }
     else {
-      $access = AccessResult::allowedIfHasPermissions($current_user, ['manage any auth keys', 'view own auth keys'], 'OR');
+      $access = AccessResult::allowedIfHasPermissions($this->currentUser, ['manage any auth keys', 'view own auth keys'], 'OR');
     }
 
     // Add caching.

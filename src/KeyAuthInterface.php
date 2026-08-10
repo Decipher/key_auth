@@ -2,11 +2,11 @@
 
 namespace Drupal\key_auth;
 
-use Symfony\Component\HttpFoundation\Request;
 use Drupal\user\UserInterface;
+use Symfony\Component\HttpFoundation\Request;
 
 /**
- * Interface KeyAuthInterface.
+ * Interface for KeyAuth to implement.
  */
 interface KeyAuthInterface {
 
@@ -30,7 +30,7 @@ interface KeyAuthInterface {
    * @return \Drupal\user\Entity\User|null
    *   The matching user entity, or NULL if there was no match.
    */
-  public function getUserByKey($key);
+  public function getUserByKey(#[\SensitiveParameter] $key);
 
   /**
    * Determine if a user has access to use key authentication.

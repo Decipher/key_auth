@@ -2,8 +2,8 @@
 
 namespace Drupal\key_auth\PageCache;
 
-use Drupal\key_auth\KeyAuthInterface;
 use Drupal\Core\PageCache\RequestPolicyInterface;
+use Drupal\key_auth\KeyAuthInterface;
 use Symfony\Component\HttpFoundation\Request;
 
 /**

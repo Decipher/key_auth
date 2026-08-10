@@ -2,12 +2,12 @@
 
 namespace Drupal\key_auth\Form;
 
-use Drupal\key_auth\KeyAuth;
 use Drupal\Core\Form\ConfigFormBase;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\key_auth\KeyAuth;
 
 /**
- * Class KeyAuthSettingsForm.
+ * Settings form for the module.
  */
 class KeyAuthSettingsForm extends ConfigFormBase {
 

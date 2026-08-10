@@ -2,8 +2,8 @@
 
 namespace Drupal\key_auth\Authentication\Provider;
 
-use Drupal\key_auth\KeyAuthInterface;
 use Drupal\Core\Authentication\AuthenticationProviderInterface;
+use Drupal\key_auth\KeyAuthInterface;
 use Symfony\Component\HttpFoundation\Request;
 
 /**

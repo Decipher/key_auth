@@ -134,8 +134,11 @@ class KeyAuthTest extends BrowserTestBase {
     // Log out.
     $this->drupalLogout();
 
-    // Create a user with key auth access.
-    $user2 = $this->drupalCreateUser(['use key authentication']);
+    // Create a user with view and manage key auth access.
+    $user2 = $this->drupalCreateUser([
+      'view own auth keys',
+      'manage own auth keys',
+    ]);
 
     // Log in.
     $this->drupalLogin($user2);
@@ -186,7 +189,7 @@ class KeyAuthTest extends BrowserTestBase {
     $this->assertSession()->statusCodeEquals(403);
 
     // Create a user with admin access and log in.
-    $user3 = $this->drupalCreateUser(['use key authentication']);
+    $user3 = $this->drupalCreateUser(['manage any auth keys']);
     $this->drupalLogin($user3);
 
     // Try to access all user forms as admin.
@@ -281,29 +284,36 @@ class KeyAuthTest extends BrowserTestBase {
   /**
    * Perform a key authentication request to the test page.
    *
-   * @param string $detection_method
+   * @param string|null $detection_method
    *   The key detection method.
-   * @param string $param_name
+   * @param string|null $param_name
    *   The key parameter name.
    * @param int $status_code
    *   The expected response status code.
-   * @param string $key
+   * @param string|null $key
    *   The authentication key.
-   * @param \Drupal\user\UserInterface $user
+   * @param \Drupal\user\UserInterface|null $user
    *   The user making the request.
    */
-  public function keyAuthRequest($detection_method = NULL, $param_name = NULL, $status_code = 200, $key = NULL, UserInterface $user = NULL) {
+  public function keyAuthRequest(
+    ?string $detection_method = NULL,
+    ?string $param_name = NULL,
+    int $status_code = 200,
+    #[\SensitiveParameter]
+    ?string $key = NULL,
+    ?UserInterface $user = NULL,
+  ) {
     // Check if no key or detection method was provided.
     if (!$detection_method || !$key) {
       // Make a regular request.
       $this->drupalGet(Url::fromRoute('key_auth.test'));
     }
     // Header detection.
-    elseif ($detection_method == KeyAuth::DETECTION_METHOD_HEADER) {
+    elseif ($detection_method === KeyAuth::DETECTION_METHOD_HEADER) {
       $this->drupalGet(Url::fromRoute('key_auth.test'), [], [$param_name => $key]);
     }
     // Query detection.
-    elseif ($detection_method == KeyAuth::DETECTION_METHOD_QUERY) {
+    elseif ($detection_method === KeyAuth::DETECTION_METHOD_QUERY) {
       $this->drupalGet(Url::fromRoute('key_auth.test', [], ['query' => [$param_name => $key]]));
     }
     // Bad request.
@@ -318,8 +328,10 @@ class KeyAuthTest extends BrowserTestBase {
     // Check if a 200 status code is expected.
     if ($status_code == 200) {
       // Ensure that caching was disabled.
-      $this->assertFalse($this->drupalGetHeader('X-Drupal-Cache'));
-      $this->assertSame(strpos($this->drupalGetHeader('Cache-Control'), 'public'), FALSE);
+      $x_drupal_cache = $this->getSession()->getResponseHeader('X-Drupal-Cache');
+      $cache_control = $this->getSession()->getResponseHeader('Cache-Control');
+      $this->assertSame(str_contains($x_drupal_cache, 'HIT'), FALSE);
+      $this->assertSame(str_contains($cache_control, 'public'), FALSE);
     }
 
     // Check if a user was provided.

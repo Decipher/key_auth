@@ -2,11 +2,10 @@
 
 namespace Drupal\key_auth;
 
-use Drupal;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
-use Symfony\Component\HttpFoundation\Request;
 use Drupal\user\UserInterface;
+use Symfony\Component\HttpFoundation\Request;
 
 /**
  * Class KeyAuth.
@@ -86,7 +85,7 @@ class KeyAuth implements KeyAuthInterface {
   /**
    * {@inheritdoc}
    */
-  public function getUserByKey($key) {
+  public function getUserByKey(#[\SensitiveParameter] $key) {
     // Load user storage.
     $storage = $this->entityTypeManager
       ->getStorage('user');
@@ -123,8 +122,7 @@ class KeyAuth implements KeyAuthInterface {
     $length = $this->config->get('key_length');
 
     // Load user storage.
-    $storage = $this->entityTypeManager
-      ->getStorage('user');
+    $storage = $this->entityTypeManager->getStorage('user');
 
     do {
       // Generate a key.
