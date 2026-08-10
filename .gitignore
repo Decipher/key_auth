@@ -1,0 +1,24 @@
+# Exclude development files.
+/.ddev/
+/.vscode/
+/recipes
+/vendor/
+/web/
+/.editorconfig
+/.gitattributes
+/composer.contrib.json
+/composer.lock
+/phpcs.xml.dist
+/phpstan-baseline.neon
+# Exclude development files.
+/.ddev/
+/.vscode/
+/recipes
+/vendor/
+/web/
+/.editorconfig
+/.gitattributes
+/composer.contrib.json
+/composer.lock
+/phpcs.xml.dist
+/phpstan-baseline.neon
