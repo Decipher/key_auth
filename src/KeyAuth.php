@@ -28,42 +28,22 @@ class KeyAuth implements KeyAuthInterface {
    */
   const DETECTION_METHOD_QUERY = 'query';
 
-  /**
-   * The module configuration.
-   *
-   * @var \Drupal\Core\Config\ImmutableConfig
-   */
-  protected $config;
-
-  /**
-   * The entity manager service.
-   *
-   * @var \Drupal\Core\Entity\EntityTypeManager
-   */
-  protected $entityTypeManager;
-
-  /**
-   * Constructs a new KeyAuth object.
-   *
-   * @param \Drupal\Core\Config\ConfigFactoryInterface $config_factory
-   *   The config factory service.
-   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
-   *   The entity type manager service.
-   */
-  public function __construct(ConfigFactoryInterface $config_factory, EntityTypeManagerInterface $entity_type_manager) {
-    $this->config = $config_factory->get('key_auth.settings');
-    $this->entityTypeManager = $entity_type_manager;
-  }
+  public function __construct(
+    protected ConfigFactoryInterface $configFactory,
+    protected EntityTypeManagerInterface $entityTypeManager,
+  ) {}
 
   /**
    * {@inheritdoc}
    */
   public function getKey(Request $request) {
+    $config = $this->configFactory->get('key_auth.settings');
+
     // Extract the configured detection methods.
-    $methods = $this->config->get('detection_methods');
+    $methods = $config->get('detection_methods');
 
     // Extract the parameter name.
-    $param_name = $this->config->get('param_name');
+    $param_name = $config->get('param_name');
 
     // Check if header detection is enabled.
     if (in_array(self::DETECTION_METHOD_HEADER, $methods)) {
@@ -87,8 +67,7 @@ class KeyAuth implements KeyAuthInterface {
    */
   public function getUserByKey(#[\SensitiveParameter] $key) {
     // Load user storage.
-    $storage = $this->entityTypeManager
-      ->getStorage('user');
+    $storage = $this->entityTypeManager->getStorage('user');
 
     // Query to find a user with this key.
     $user = $storage
@@ -118,8 +97,10 @@ class KeyAuth implements KeyAuthInterface {
    * {@inheritdoc}
    */
   public function generateKey() {
+    $config = $this->configFactory->get('key_auth.settings');
+
     // Determine the key length.
-    $length = $this->config->get('key_length');
+    $length = $config->get('key_length');
 
     // Load user storage.
     $storage = $this->entityTypeManager->getStorage('user');
@@ -129,8 +110,7 @@ class KeyAuth implements KeyAuthInterface {
       $key = substr(bin2hex(random_bytes($length)), 0, $length);
 
       // Query to see if this key is in use.
-      $in_use = $storage
-        ->getQuery()
+      $in_use = $storage->getQuery()
         ->accessCheck(FALSE)
         ->condition('api_key', $key)
         ->execute();

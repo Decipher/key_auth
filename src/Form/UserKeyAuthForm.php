@@ -19,50 +19,14 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  * Provides a form to manage the user's key for authentication.
  */
 class UserKeyAuthForm extends FormBase {
-  /**
-   * The Current User.
-   *
-   * @var \Drupal\Core\Session\AccountProxyInterface
-   */
-  protected $currentUser;
-  /**
-   * The EntityTypeManager.
-   *
-   * @var \Drupal\Core\Entity\EntityTypeManagerInterface
-   */
-  protected $entityTypeManager;
 
-  /**
-   * The key authentication service.
-   *
-   * @var \Drupal\key_auth\KeyAuthInterface
-   */
-  protected $keyAuth;
-
-  /**
-   * The module configuration.
-   *
-   * @var \Drupal\Core\Config\ImmutableConfig
-   */
-  protected $config;
-
-  /**
-   * Constructs a new UserKeyAuthForm.
-   *
-   * @param \Drupal\Core\Session\AccountProxyInterface $current_user
-   *   The AccountProxyInterface service.
-   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
-   *   The EntityTypeManager service.
-   * @param \Drupal\key_auth\KeyAuthInterface $key_auth
-   *   The key authentication service.
-   * @param \Drupal\Core\Config\ConfigFactory $config_factory
-   *   The config factory service.
-   */
-  public function __construct(AccountProxyInterface $current_user, EntityTypeManagerInterface $entity_type_manager, KeyAuthInterface $key_auth, ConfigFactory $config_factory) {
-    $this->currentUser = $current_user;
-    $this->entityTypeManager = $entity_type_manager;
-    $this->keyAuth = $key_auth;
-    $this->config = $config_factory->get('key_auth.settings');
+  public function __construct(
+    protected AccountProxyInterface $currentUser,
+    protected EntityTypeManagerInterface $entityTypeManager,
+    protected KeyAuthInterface $keyAuth,
+    ConfigFactory $configFactory,
+  ) {
+    $this->setConfigFactory($configFactory);
   }
 
   /**
@@ -118,8 +82,10 @@ class UserKeyAuthForm extends FormBase {
       '#access' => (bool) $key,
     ];
 
+    $config = $this->configFactory->get('key_auth.settings');
+
     // Check if header detection is enabled.
-    if (in_array(KeyAuth::DETECTION_METHOD_HEADER, $this->config->get('detection_methods'))) {
+    if (in_array(KeyAuth::DETECTION_METHOD_HEADER, $config->get('detection_methods'))) {
       $form['auth']['header'] = [
         'label' => [
           '#type' => 'html_tag',
@@ -133,13 +99,13 @@ class UserKeyAuthForm extends FormBase {
         'example' => [
           '#type' => 'html_tag',
           '#tag' => 'pre',
-          '#value' => $this->config->get('param_name') . ': ' . $key,
+          '#value' => $config->get('param_name') . ': ' . $key,
         ],
       ];
     }
 
     // Check if query detection is enabled.
-    if (in_array(KeyAuth::DETECTION_METHOD_QUERY, $this->config->get('detection_methods'))) {
+    if (in_array(KeyAuth::DETECTION_METHOD_QUERY, $config->get('detection_methods'))) {
       $form['auth']['query'] = [
         'label' => [
           '#type' => 'html_tag',
@@ -153,13 +119,18 @@ class UserKeyAuthForm extends FormBase {
         'example' => [
           '#type' => 'html_tag',
           '#tag' => 'pre',
-          '#value' => '?' . $this->config->get('param_name') . '=' . $key,
+          '#value' => '?' . $config->get('param_name') . '=' . $key,
         ],
       ];
     }
 
-    if ($user->id() == $this->currentUser->id() && $this->currentUser->hasPermission('manage own auth keys')
-      || $this->currentUser->hasPermission('manage any auth keys')) {
+    if (
+      (
+        $user->id() == $this->currentUser->id()
+        && $this->currentUser->hasPermission('manage own auth keys')
+      )
+      || $this->currentUser->hasPermission('manage any auth keys')
+    ) {
       $form['actions'] = [
         'new' => [
           '#type' => 'submit',
@@ -183,11 +154,9 @@ class UserKeyAuthForm extends FormBase {
   public function submitForm(array &$form, FormStateInterface $form_state) {
     // Generate a new key.
     /** @var \Drupal\user\UserInterface|null $user */
-    $user = $this->entityTypeManager
-      ->getStorage('user')
-      ->load($form['#uid']);
+    $user = $this->entityTypeManager->getStorage('user')->load($form['#uid']);
 
-    if ($user) {
+    if ($user instanceof UserInterface) {
       $user->set('api_key', $this->keyAuth->generateKey());
       $user->save();
       $this->messenger()->addMessage($this->t('A new key has been generated.'));
@@ -203,11 +172,9 @@ class UserKeyAuthForm extends FormBase {
   public function deleteKey(array &$form, FormStateInterface $form_state) {
     // Delete the key.
     /** @var \Drupal\user\UserInterface|null $user */
-    $user = $this->entityTypeManager
-      ->getStorage('user')
-      ->load($form['#uid']);
+    $user = $this->entityTypeManager->getStorage('user')->load($form['#uid']);
 
-    if ($user) {
+    if ($user instanceof UserInterface) {
       $user->set('api_key', NULL);
       $user->save();
       $this->messenger()->addMessage($this->t('Your key has been deleted.'));

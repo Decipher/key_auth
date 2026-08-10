@@ -15,22 +15,9 @@ use Symfony\Component\HttpFoundation\Request;
  */
 class DisallowKeyAuthRequests implements RequestPolicyInterface {
 
-  /**
-   * The key auth service.
-   *
-   * @var \Drupal\key_auth\KeyAuthInterface
-   */
-  protected $keyAuth;
-
-  /**
-   * Constructs a key authentication page cache policy.
-   *
-   * @param \Drupal\key_auth\KeyAuthInterface $key_auth
-   *   The key auth service..
-   */
-  public function __construct(KeyAuthInterface $key_auth) {
-    $this->keyAuth = $key_auth;
-  }
+  public function __construct(
+    protected KeyAuthInterface $keyAuth,
+  ) {}
 
   /**
    * {@inheritdoc}
