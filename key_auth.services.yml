@@ -8,8 +8,8 @@ services:
     tags:
       - { name: authentication_provider, provider_id: 'key_auth', priority: 200 }
   key_auth.page_cache_request_policy.disallow_key_auth_requests:
-      class: Drupal\key_auth\PageCache\DisallowKeyAuthRequests
-      arguments: ['@key_auth']
-      public: false
-      tags:
-        - { name: page_cache_request_policy }
+    class: Drupal\key_auth\PageCache\DisallowKeyAuthRequests
+    arguments: ['@key_auth']
+    public: false
+    tags:
+      - { name: page_cache_request_policy }
