@@ -24,7 +24,10 @@ function key_auth_entity_base_field_info(EntityTypeInterface $entity_type) {
         'max_length' => 255,
         'text_processing' => 0,
         'case_sensitive' => TRUE,
-      ]);
+      ])
+      ->setRevisionable(FALSE)
+      ->setTranslatable(FALSE)
+      ->setDefaultValue('');
 
     return $fields;
   }
