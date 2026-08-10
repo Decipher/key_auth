@@ -71,6 +71,21 @@ class KeyAuthSettingsForm extends ConfigFormBase {
   /**
    * {@inheritdoc}
    */
+  public function validateForm(array &$form, FormStateInterface $form_state) {
+    $param_name = $form_state->getValue('param_name');
+
+    // Restrict value to a sane length and set of characters.
+    if (!preg_match('/^[\w\-]{1,64}$/', $param_name)) {
+      $form_state->setErrorByName(
+        'param_name',
+        $this->t('The parameter name must be 1-64 characters and may only contain letters, numbers, underscores, and hyphens.'),
+      );
+    }
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function submitForm(array &$form, FormStateInterface $form_state) {
     parent::submitForm($form, $form_state);
 
