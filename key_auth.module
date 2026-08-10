@@ -51,7 +51,7 @@ function key_auth_user_insert(EntityInterface $entity) {
 /**
  * Implements hook_modules_installed().
  */
-function key_auth_modules_installed($modules): void {
+function key_auth_modules_installed(array $modules): void {
   // We cannot use hook_install() because our new api_key
   // base field does not exist there yet.
   if (in_array('key_auth', $modules)) {
