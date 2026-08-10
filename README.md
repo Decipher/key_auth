@@ -23,22 +23,19 @@ https://www.drupal.org/project/key_auth
 ## Installation
 
  * Run composer to install the dependencies.
-   `composer require 'drupal/key_auth:^1.0'`
+   `composer require 'drupal/key_auth:^2.2'`
 
  * Install as you would normally install a contributed Drupal module.
    See: <https://www.drupal.org/docs/8/extending-drupal-8>
    /installing-drupal-8-modules for further information.
 
- * A more comprehensive installation instruction for
-   Drupal 8 can be found at <https://www.drupal.org/node/2923804/>
-
 
 ## Setup & Usage
 
  * Grant users the 'Use key authentication' permission.
- * Configure the basic settings at admin/config/services/key-auth.
+ * Configure the basic settings at /admin/config/services/key-auth.
  * Users with adequate permissions can view/update/delete their key at
-   user/{user}/key-auth.
+   /user/{user}/key-auth.
  * To use with core rest, enable the key_auth authentication provider for your
    endpoints of choice.
  * To use with jsonapi, no additional configuration is required.
@@ -70,3 +67,4 @@ in Recent log entries.
 Current maintainers:
  - mstef (mstef) - <https://www.drupal.org/u/mstef>
  - rajeshreeputra (rajeshreeputra) - <https://www.drupal.org/u/rajeshreeputra>
+ - solideogloria (solideogloria) - <https://www.drupal.org/u/solideogloria>
