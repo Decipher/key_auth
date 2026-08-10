@@ -9,4 +9,3 @@
 /composer.contrib.lock
 /composer.lock
 /phpcs.xml.dist
-/phpstan-baseline.neon
