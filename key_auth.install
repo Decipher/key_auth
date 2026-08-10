@@ -6,6 +6,15 @@
  */
 
 /**
+ * Update api_key field to use case-sensitive matching, DB index.
+ */
+function key_auth_update_9501() {
+  // These wouldn't run for Drupal 9, but it's marked as compatible.
+  key_auth_update_10001();
+  key_auth_update_10002();
+}
+
+/**
  * Update api_key field to use case-sensitive matching.
  */
 function key_auth_update_10001() {
