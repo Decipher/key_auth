@@ -11,22 +11,9 @@ use Symfony\Component\HttpFoundation\Request;
  */
 class KeyAuth implements AuthenticationProviderInterface {
 
-  /**
-   * The key auth service.
-   *
-   * @var \Drupal\key_auth\KeyAuthInterface
-   */
-  protected $keyAuth;
-
-  /**
-   * Constructs a key authentication provider object.
-   *
-   * @param \Drupal\key_auth\KeyAuthInterface $key_auth
-   *   The key auth service.
-   */
-  public function __construct(KeyAuthInterface $key_auth) {
-    $this->keyAuth = $key_auth;
-  }
+  public function __construct(
+    protected KeyAuthInterface $keyAuth,
+  ) {}
 
   /**
    * {@inheritdoc}
