@@ -8,4 +8,3 @@
 /.gitattributes
 /composer.contrib.lock
 /composer.lock
-/phpcs.xml.dist

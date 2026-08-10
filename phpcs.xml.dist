@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ruleset name="key_auth">
+  <description>Key Auth coding styles</description>
+  <file>.</file>
+
+  <!-- Use Drupal coding standards -->
+  <rule ref="Drupal"/>
+  <rule ref="DrupalPractice"/>
+
+  <!-- Test all the Drupal PHP file extensions -->
+  <arg name="extensions" value="inc,install,module,php,profile,test,theme"/>
+</ruleset>
