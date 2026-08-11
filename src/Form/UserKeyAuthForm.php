@@ -1,4 +1,5 @@
 <?php
+
 namespace Drupal\key_auth\Form;
 
 use Drupal\Core\Access\AccessResult;
@@ -11,7 +12,6 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Session\AccountProxyInterface;
 use Drupal\key_auth\KeyAuth;
 use Drupal\key_auth\KeyAuthInterface;
-use Drupal\user\Entity\User;
 use Drupal\user\UserInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 

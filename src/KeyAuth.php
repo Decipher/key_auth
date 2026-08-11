@@ -82,7 +82,7 @@ class KeyAuth implements KeyAuthInterface {
 
     /** @var \Drupal\user\UserInterface $user */
     foreach ($storage->loadMultiple($uids) as $user) {
-      // Check if this user matches API key
+      // Check if this user matches API key.
       if ($this->passwordChecker->check($key, $user->api_key->value)) {
         // Return the user.
         return $user;

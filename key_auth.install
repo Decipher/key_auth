@@ -57,7 +57,7 @@ function key_auth_update_10002() {
 function key_auth_update_10003() {
   // Remove auto-generate keys setting (deprecated and unused)
   $config = \Drupal::configFactory()->getEditable('key_auth.settings');
-  if ($config->get('auto_generate_keys') !== null) {
+  if ($config->get('auto_generate_keys') !== NULL) {
     $config->clear('auto_generate_keys');
   }
 
@@ -85,14 +85,14 @@ function key_auth_update_10003() {
     ->execute()
     ->fetchAllKeyed();
 
-  // Clear old values
+  // Clear old values.
   $db->update($table_name)->fields(['api_key' => NULL])->execute();
 
   // Uninstall the field.
   $field_storage_definition = $definition_manager->getFieldStorageDefinition('api_key', $bundle_of);
   $definition_manager->uninstallFieldStorageDefinition($field_storage_definition);
 
-  // Create new field definition
+  // Create new field definition.
   $new_key_definition = BaseFieldDefinition::create('password')
     ->setLabel(t('API key'))
     ->setDescription(t('The API key used for authentication.'))
@@ -106,7 +106,7 @@ function key_auth_update_10003() {
     ->setDescription(t('The first 8 characters of the hashed API key, used for lookup.'))
     ->setSettings([
       'max_length' => 8,
-      'text_processing' => 0
+      'text_processing' => 0,
     ]);
 
   $definition_manager->installFieldStorageDefinition('api_key', $bundle_of, $bundle_of, $new_key_definition);

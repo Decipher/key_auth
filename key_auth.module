@@ -34,7 +34,7 @@ function key_auth_entity_base_field_info(EntityTypeInterface $entity_type) {
       ->setDescription(t('The first 8 characters of the hashed API key, used for lookup.'))
       ->setSettings([
         'max_length' => 8,
-        'text_processing' => 0
+        'text_processing' => 0,
       ]);
 
     return $fields;
@@ -56,7 +56,7 @@ function key_auth_user_insert(EntityInterface $entity) {
       $key = $key_auth->generateKey();
       $prefix = substr(hash('sha256', $key), 0, 8);
 
-      // Apply to new user
+      // Apply to new user.
       $entity
         ->set('api_key', $key)
         ->set('api_key_prefix', $prefix)
