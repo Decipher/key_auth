@@ -14,6 +14,7 @@ use Drupal\user\UserInterface;
  */
 function key_auth_install() {
   key_auth_update_10003();
+  key_auth_update_10004();
 }
 
 /**
@@ -52,15 +53,19 @@ function key_auth_update_10002() {
 }
 
 /**
- * Migrate user keys to new encrypted field and delete old plaintext field.
+ * Remove auto-generate keys setting.
  */
 function key_auth_update_10003() {
-  // Remove auto-generate keys setting (deprecated and unused)
   $config = \Drupal::configFactory()->getEditable('key_auth.settings');
   if ($config->get('auto_generate_keys') !== NULL) {
     $config->clear('auto_generate_keys');
   }
+}
 
+/**
+ * Migrate user keys to new encrypted field and delete old plaintext field.
+ */
+function key_auth_update_10004() {
   // Adapted from example provided by:
   // https://www.drupal.org/docs/drupal-apis/update-api/updating-entities-and-fields-in-drupal-8#s-updating-a-base-field-type
   $db = Database::getConnection();
