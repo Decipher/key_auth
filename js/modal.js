@@ -3,9 +3,9 @@
     attach: function (context) {
       once('key-auth-modal-refresh', 'html', context).forEach(() => {
         document.addEventListener('dialog:afterclose', () => {
-          location.reload();
+          window.location.reload();
         });
       });
-    }
+    },
   };
 })(Drupal, once);
