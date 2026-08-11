@@ -214,9 +214,9 @@ class UserKeyAuthForm extends FormBase {
       $prefix = substr(hash('sha256', $key), 0, 8);
 
       // Save it to the user.
-      $user->set('api_key', $key)
-        ->set('api_key_prefix', $prefix)
-        ->save();
+      $user->set('api_key', $key);
+      $user->set('api_key_prefix', $prefix);
+      $user->save();
 
       // Store the key on the form state so the AJAX callback can access it.
       $form_state->set('generated_api_key', $key);
@@ -251,6 +251,7 @@ class UserKeyAuthForm extends FormBase {
 
     if ($user instanceof UserInterface) {
       $user->set('api_key', NULL);
+      $user->set('api_key_prefix', NULL);
       $user->save();
       $this->messenger()->addMessage($this->t('Your key has been deleted.'));
     }
