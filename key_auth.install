@@ -39,3 +39,48 @@ function key_auth_update_10002() {
   _key_auth_ensure_api_key_index();
   return t('Added index to api_key field.');
 }
+
+/**
+ * Update the api_key field storage definition after the index was added.
+ */
+function key_auth_update_10003() {
+  $field_manager = \Drupal::service('entity_field.manager');
+  $definitions = $field_manager->getFieldStorageDefinitions('user');
+
+  if (!isset($definitions['api_key'])) {
+    return t('The api_key field was not found.');
+  }
+
+  $definition = $definitions['api_key'];
+
+  $manager = \Drupal::entityDefinitionUpdateManager();
+
+  // Drupal 10.3+ supports explicitly marking schema changes as already handled.
+  if (version_compare(\Drupal::VERSION, '10.3.0', '>=')) {
+    $definition->setSetting('column_changes_handled', TRUE);
+    $manager->updateFieldStorageDefinition($definition);
+
+    return t('Updated the api_key field storage definition.');
+  }
+
+  // Before Drupal 10.3, SQL entity storage refuses to update the schema of
+  // fields containing data, so make Drupal's stored SQL schema reflect the
+  // existing database schema before running the normal definition update.
+  $key_value = \Drupal::keyValue('entity.storage_schema.sql');
+  $key = 'user.field_schema_data.api_key';
+  $schema = $key_value->get($key);
+
+  if ($schema) {
+    $definition_schema = $definition->getSchema();
+
+    if (!empty($definition_schema['indexes']['user_field__api_key'])) {
+      $schema['indexes']['user_field__api_key'] = $definition_schema['indexes']['user_field__api_key'];
+
+      $key_value->set($key, $schema);
+    }
+  }
+
+  $manager->updateFieldStorageDefinition($definition);
+
+  return t('Updated the api_key field storage definition.');
+}
