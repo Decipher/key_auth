@@ -1,8 +1,8 @@
 (function (Drupal, once) {
   Drupal.behaviors.keyAuthModalRefresh = {
     attach: function (context) {
-      once('key-auth-modal-refresh', 'html').forEach(function () {
-        jQuery(window).on('dialog:afterclose', function () {
+      once('key-auth-modal-refresh', 'html', context).forEach(() => {
+        document.addEventListener('dialog:afterclose', () => {
           location.reload();
         });
       });
